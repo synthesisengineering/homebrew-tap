@@ -1,8 +1,8 @@
 class Slopcheck < Formula
   desc "Inspect writing quality with your chosen model provider"
   homepage "https://tools.synthesiswriting.org/slopcheck/"
-  url "https://github.com/synthesisengineering/synthesis-slopcheck/releases/download/v0.2.0/slopcheck-0.2.0.tar.gz"
-  sha256 "135624c8bb88c781834aa7ab92504c9419a55df91f58f65399198af83bee18a5"
+  url "https://github.com/synthesisengineering/synthesis-slopcheck/releases/download/v0.3.0/slopcheck-0.3.0.tar.gz"
+  sha256 "9d39479cca9f389048cc02afded45d3475cfa04371f253402b2e60fec5e17141"
   license "MIT"
   depends_on "python@3.12"
 
