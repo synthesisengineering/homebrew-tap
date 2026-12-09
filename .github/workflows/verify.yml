@@ -31,7 +31,7 @@ jobs:
           brew untrust synthesisengineering/tap
       - name: Install and exercise each immutable artifact
         run: |
-          for formula in synthesis slopcheck synthesis-console ownwords; do
+          for formula in synthesis synthesis-story-review synthesis-console ownwords; do
             if [ "$formula" = synthesis-console ]; then
               brew install oven-sh/bun/bun "synthesisengineering/tap/$formula"
             else
@@ -39,6 +39,8 @@ jobs:
             fi
             brew test "synthesisengineering/tap/$formula"
           done
+          brew info --json=v2 synthesisengineering/tap/slopcheck | jq -e '.formulae[0].name == "synthesis-story-review"'
+          synthesis-story-review --list-models
 
   ci:
     # The one check branch protection requires on main: it runs after every other job, even when one fails, and passes
