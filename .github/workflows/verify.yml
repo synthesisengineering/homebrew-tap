@@ -31,7 +31,7 @@ jobs:
           brew untrust synthesisengineering/tap
       - name: Install and exercise each immutable artifact
         run: |
-          for formula in synthesis synthesis-story-review synthesis-console ownwords; do
+          for formula in synthesis synthesis-story-review synthesis-console ownwords synthesis-calendar-sync; do
             if [ "$formula" = synthesis-console ]; then
               brew install oven-sh/bun/bun "synthesisengineering/tap/$formula"
             else
@@ -41,6 +41,18 @@ jobs:
           done
           brew info --json=v2 synthesisengineering/tap/slopcheck | jq -e '.formulae[0].name == "synthesis-story-review"'
           synthesis-story-review --list-models
+      - name: Open the calendar with invented events
+        shell: bash
+        run: |
+          args=(--data-dir "$RUNNER_TEMP/calendar-data" --smoke-test --view calendar --screenshot "$RUNNER_TEMP/calendar.png")
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sudo apt-get -qq update
+            sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+            xvfb-run -a synthesis-calendar-sync-desktop "${args[@]}"
+          else
+            synthesis-calendar-sync-desktop "${args[@]}"
+          fi
+          test -s "$RUNNER_TEMP/calendar.png"
 
   ci:
     # The one check branch protection requires on main: it runs after every other job, even when one fails, and passes
