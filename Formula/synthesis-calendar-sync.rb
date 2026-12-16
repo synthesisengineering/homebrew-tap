@@ -1,9 +1,9 @@
 class SynthesisCalendarSync < Formula
   desc "Keep availability in sync across your calendars"
   homepage "https://synthesiswork.org/calendar-sync/"
-  url "https://github.com/synthesisengineering/synthesis-calendar-sync/archive/8885bb77ebad6323e1949b7a8a3c977986ef59f9.tar.gz"
-  version "0.1.0"
-  sha256 "430761ef3c89d66ddfd7640a9148b5755465b50958dccaa6bb80e3323c0988e2"
+  url "https://github.com/synthesisengineering/synthesis-calendar-sync/archive/7e3caf3d45dbb77cf20253fb04557631309f7434.tar.gz"
+  version "0.1.0-preview.1"
+  sha256 "041052a650f6c06feeea9cd2130aaf8f829c263c4a6056779e8b750768543076"
   license "Apache-2.0"
 
   depends_on "rust" => :build
@@ -60,6 +60,9 @@ class SynthesisCalendarSync < Formula
     assert_predicate bin/"synthesis-calendar-sync-desktop", :executable?
     if OS.mac?
       assert_predicate prefix/"Synthesis Calendar Sync.app/Contents/Info.plist", :file?
+      reader = prefix/"Synthesis Calendar Sync.app/Contents/MacOS/MacCalendarReader"
+      assert_predicate reader, :executable?
+      assert_includes shell_output("'#{reader}' self-check"), '"self_check":true'
     else
       assert_predicate share/"applications/org.synthesiswork.CalendarSync.desktop", :file?
       assert_predicate share/"icons/hicolor/128x128/apps/org.synthesiswork.CalendarSync.png", :file?
