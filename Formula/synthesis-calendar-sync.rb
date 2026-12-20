@@ -1,9 +1,9 @@
 class SynthesisCalendarSync < Formula
   desc "Keep availability in sync across your calendars"
   homepage "https://synthesiswork.org/calendar-sync/"
-  url "https://github.com/synthesisengineering/synthesis-calendar-sync/archive/7e3caf3d45dbb77cf20253fb04557631309f7434.tar.gz"
-  version "0.1.0-preview.1"
-  sha256 "041052a650f6c06feeea9cd2130aaf8f829c263c4a6056779e8b750768543076"
+  url "https://github.com/synthesisengineering/synthesis-calendar-sync/archive/5ccb8bd357119813f0ec63d6cc6021dac76eda5d.tar.gz"
+  version "0.1.0-preview.3"
+  sha256 "0a0ef9d68859bda9fe307cb338918dc301900b0b74fd15cdeaf157c8434c2902"
   license "Apache-2.0"
 
   depends_on "rust" => :build
@@ -17,6 +17,8 @@ class SynthesisCalendarSync < Formula
     depends_on "pkgconf" => :build
     depends_on "dbus"
     depends_on "libx11"
+    depends_on "libxcursor"
+    depends_on "libxi"
     depends_on "libxkbcommon"
     depends_on "mesa"
     depends_on "wayland"
@@ -36,7 +38,7 @@ class SynthesisCalendarSync < Formula
       products = buildpath/"brew-calendar-packages"
       system formula_opt_bin("python@3.12")/"python3.12", "packaging/package.py",
              "--bin-dir", stage/"bin", "--target", target, "--output", products
-      app = "Synthesis Calendar Sync.app"
+      app = "Synthesis Calendar.app"
       system "/usr/bin/ditto", "-x", "-k", products/"#{cli}-#{version}-#{target}.zip", products
       prefix.install products/app
       bin.install_symlink [prefix/app/"Contents/MacOS"/cli, prefix/app/"Contents/MacOS"/gui]
@@ -55,12 +57,15 @@ class SynthesisCalendarSync < Formula
   test do
     output = shell_output("#{bin}/synthesis-calendar-sync --json --data-dir '#{testpath}/sample' demo")
     titles = JSON.parse(output).fetch("rows").map { |row| row.fetch("title") }
-    assert_includes titles, "Family commitment — please ask before booking"
-    assert_includes titles, "Focus time — may book over"
+    assert_includes titles, "Ask first — family commitment"
+    assert_includes titles, "May book over — focus time"
     assert_predicate bin/"synthesis-calendar-sync-desktop", :executable?
     if OS.mac?
-      assert_predicate prefix/"Synthesis Calendar Sync.app/Contents/Info.plist", :file?
-      reader = prefix/"Synthesis Calendar Sync.app/Contents/MacOS/MacCalendarReader"
+      bundle = prefix/"Synthesis Calendar.app"
+      system "/usr/bin/codesign", "--verify", "--deep", "--strict", bundle
+      assert_predicate bundle/"Contents/Info.plist", :file?
+      assert_predicate bundle/"Contents/MacOS/CalendarLanguageModel", :executable?
+      reader = bundle/"Contents/MacOS/MacCalendarReader"
       assert_predicate reader, :executable?
       assert_includes shell_output("'#{reader}' self-check"), '"self_check":true'
     else
