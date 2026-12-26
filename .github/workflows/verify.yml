@@ -7,16 +7,12 @@ on:
 permissions:
   contents: read
 jobs:
-  formulas:
-    env:
+  linux:
+    env: &env
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
+    runs-on: ubuntu-latest
+    steps: &steps
       - id: homebrew
         uses: Homebrew/actions/setup-homebrew@1f8e202ffddf94def7f42f6fa3a482e821489f9c
         with:
@@ -54,12 +50,19 @@ jobs:
           fi
           test -s "$RUNNER_TEMP/calendar.png"
 
+  mac:
+    env: *env
+    runs-on: macos-latest
+    steps: *steps
+
   ci:
-    # The one check branch protection requires on main: it runs after every other job, even when one fails, and passes
-    # only when all of them passed, so the matrix can change without touching the repository's settings.
+    # The one check branch protection requires on main: it runs after every other job, even when one fails. The Linux
+    # install has to pass. The Mac one has to pass where GitHub had a Mac for it: when it has none it cancels the job
+    # after 15 minutes with no step run, and that holds no release.
     if: always()
-    needs: [formulas]
+    needs: [linux, mac]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - run: test "${{ needs.formulas.result }}" = success
+      - run: test "${{ needs.linux.result }}" = success
+      - run: test "${{ needs.mac.result == 'success' || needs.mac.result == 'cancelled' }}" = true
