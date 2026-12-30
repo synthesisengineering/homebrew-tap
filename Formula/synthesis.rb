@@ -1,8 +1,8 @@
 class Synthesis < Formula
   desc "Synthesis work system: skills, guards and project coordination for AI coding agents"
   homepage "https://synthesiswork.org/download/"
-  url "https://github.com/synthesisengineering/synthesis-skills/archive/refs/tags/v5.84.0.tar.gz"
-  sha256 "f7f2e96b894f4ad5c7e832ef211b00d139a13728e9c290a9e5de5db1db7c91f5"
+  url "https://github.com/synthesisengineering/synthesis-skills/archive/refs/tags/v5.85.0.tar.gz"
+  sha256 "0e71220aea01b652132baedb95bfc246009a0e4c4562327c3e86c8ac5f99dbae"
   license "Apache-2.0"
   depends_on "git"
 
