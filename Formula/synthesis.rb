@@ -19,10 +19,14 @@ class Synthesis < Formula
 
   def caveats
     <<~EOS
-      Install the plugin in Claude Code, Codex and Muse, the runtime and the `synthesis` command:
+      Synthesis works in Claude Code, Codex, Muse, DeepSeek Harness, OpenCode and Google
+      Antigravity. Install the plugin in each one on this Mac, the runtime and the `synthesis`
+      command:
         synthesis-onboard
       Then restart each app, and approve the synthesis hooks in Codex (/hooks) and in Muse
       (muse plugins approve synthesis-skills). `synthesis doctor` checks the result.
+      DeepSeek Harness has a step of its own:
+        https://github.com/synthesisengineering/synthesis-skills#one-harness-at-a-time
     EOS
   end
 
